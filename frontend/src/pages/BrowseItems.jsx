@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ItemList from '../components/ItemList';
 import { deleteItem, getItems } from '../services/item.service';
 
@@ -9,16 +9,17 @@ export default function BrowseItems() {
   const [category, setCategory] = useState('All');
   const [error, setError] = useState('');
 
-  const loadItems = useCallback(async () => {
-    try {
-      setItems(await getItems());
-      setError('');
-    } catch (e) {
-      setError(e.message);
-    }
+  useEffect(() => {
+    let active = true;
+    getItems()
+      .then((data) => {
+        if (active) setItems(data);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => { active = false; };
   }, []);
-
-  useEffect(() => { loadItems(); }, [loadItems]);
 
   const visibleItems = useMemo(() => items.filter((item) =>
     item.itemName.toLowerCase().includes(search.toLowerCase())
