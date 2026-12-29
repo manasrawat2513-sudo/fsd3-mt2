@@ -11,6 +11,11 @@ app.use(express.json());
 
 app.use('/api/items', itemRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.get('/', (req, res) => res.json({
+  name: 'Campus Lost and Found API',
+  status: 'ok',
+  endpoints: ['/api/health', '/api/items', '/api/dashboard'],
+}));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use((error, req, res, next) => {
